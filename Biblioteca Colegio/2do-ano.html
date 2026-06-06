@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Biblioteca ITFA - 1° Año</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --navy: #75A9F9;
+    --navy-light: #243360;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f9f6ef;
+    --cream-dark: #efe9d8;
+    --text-dark: #1a1a2e;
+    --text-mid: #4a4a6a;
+    --text-light: #8080a0;
+    --white: #ffffff;
+    --shadow: 0 4px 24px rgba(26,39,68,0.10);
+  }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    transition: filter 0.3s ease;
+  }
+
+  /* Efecto blur general cuando el menú de favoritos está activo */
+  body.fav-open main, body.fav-open nav, body.fav-open footer {
+    filter: blur(5px);
+    pointer-events: none; /* Evita clicks accidentales en el fondo */
+  }
+
+  /* ── NAVBAR COMPLETO Y PERFECCIONADO ── */
+  nav {
+    background: var(--navy);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    padding: 0 1rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 16px rgba(26,39,68,0.25);
+    transition: filter 0.3s ease;
+  }
+
+  @media (min-width: 768px) {
+    nav { padding: 0 2rem; }
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    z-index: 101;
+    max-width: 65%;
+  }
+
+  /* Perfeccionamiento del contenedor del escudo */
+  .logo-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    position: relative;
+  }
+  
+  .logo-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: 2;
+  }
+
+  /* Escudo SVG de respaldo elegante por si la imagen no carga */
+  .logo-fallback-icon {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    color: var(--white);
+    z-index: 1;
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    line-height: 1.2;
+  }
+
+  .logo-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 42vw; /* Evita que rompa el layout en pantallas chicas */
+  }
+
+  @media (min-width: 480px) {
+    .logo-name { max-width: 50vw; }
+  }
+
+  @media (min-width: 768px) {
+    .logo-name { max-width: none; white-space: normal; font-size: 15px; }
+    .nav-logo { max-width: 50%; }
+  }
+
+  .logo-sub {
+    font-size: 9px;
+    color: var(--gold-light);
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-top: 1px;
+  }
+
+  .nav-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-link {
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.85);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    transition: color 0.2s, background 0.2s;
+    letter-spacing: 0.2px;
+    cursor: pointer;
+  }
+
+  .nav-link:hover, .nav-link.active {
+    color: var(--gold-light);
+    background: rgba(201,168,76,0.12);
+  }
+
+  .menu-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 26px;
+    height: 18px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    z-index: 110;
+  }
+
+  .menu-toggle span {
+    width: 100%;
+    height: 2.5px;
+    background-color: var(--white);
+    border-radius: 2px;
+    transition: transform 0.3s, opacity 0.3s;
+  }
+
+  @media (max-width: 767px) {
+    .menu-toggle { display: flex; }
+
+    .nav-menu {
+      position: fixed;
+      top: 0;
+      right: -100%;
+      width: 260px;
+      height: 100vh;
+      background: var(--navy-light);
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 90px 1.5rem 2rem;
+      gap: 12px;
+      box-shadow: -5px 0 25px rgba(0,0,0,0.3);
+      transition: right 0.3s ease;
+      z-index: 105;
+    }
+
+    .nav-menu.open { right: 0; }
+
+    .nav-link {
+      width: 100%;
+      font-size: 16px;
+      padding: 12px 16px;
+    }
+
+    .menu-toggle.open span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .menu-toggle.open span:nth-child(2) { opacity: 0; }
+    .menu-toggle.open span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+  }
+
+  /* ── CONTENEDOR PRINCIPAL ── */
+  main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 2rem 1rem 4rem;
+    width: 100%;
+    transition: filter 0.3s ease;
+  }
+
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--navy-light);
+  }
+
+  .section-line {
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, var(--gold) 0%, transparent 100%);
+  }
+
+  /* ── GRID DE TARJETAS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 600px) {
+    .cards-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .cards-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 1100px) {
+    .cards-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ── DISEÑO DE TARJETA ── */
+  .pdf-card {
+    background: var(--white);
+    border-radius: 16px;
+    border: 1px solid rgba(201,168,76,0.15);
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: var(--shadow);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+  }
+
+  .pdf-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 30px rgba(26,39,68,0.15);
+  }
+
+  .card-top {
+    margin-bottom: 1.25rem;
+    padding-right: 25px;
+  }
+
+  .card-badge {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: #d32f2f;
+    background: rgba(211,47,47,0.08);
+    padding: 3px 8px;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 10px;
+  }
+
+  /* BOTÓN FAVORITO (ESTRELLA) */
+  .btn-fav {
+    position: absolute;
+    top: 1.4rem;
+    right: 1.4rem;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-light);
+    transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275), color 0.2s;
+    outline: none;
+  }
+
+  .btn-fav:hover {
+    transform: scale(1.2);
+    color: var(--gold);
+  }
+
+  .btn-fav.active {
+    color: var(--gold);
+    animation: popFav 0.3s ease-out;
+  }
+
+  .btn-fav svg {
+    width: 22px;
+    height: 22px;
+    fill: currentColor;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+
+  .btn-fav:not(.active) svg {
+    fill: transparent;
+  }
+
+  @keyframes popFav {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy-light);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+
+  .card-desc {
+    font-size: 13px;
+    color: var(--text-mid);
+    line-height: 1.5;
+  }
+
+  /* BOTÓN INTERACTIVO */
+  .btn-view-pdf {
+    width: 100%;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-light) 100%);
+    color: var(--white);
+    border: none;
+    padding: 11px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+  }
+
+  .btn-view-pdf:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 4px 12px rgba(117,169,249,0.3);
+  }
+
+  .btn-view-pdf svg {
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── SIDEBAR DE FAVORITOS ── */
+  .fav-sidebar {
+    position: fixed;
+    top: 0;
+    right: -350px;
+    width: 320px;
+    height: 100vh;
+    background: var(--white);
+    box-shadow: -5px 0 30px rgba(26,39,68,0.25);
+    z-index: 200;
+    transition: right 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+
+  .fav-sidebar.open { right: 0; }
+
+  .fav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1.5px solid var(--cream-dark);
+  }
+
+  .fav-header h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--navy-light);
+  }
+
+  .btn-close-fav {
+    background: transparent;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: var(--text-light);
+    transition: color 0.2s;
+  }
+
+  .btn-close-fav:hover { color: var(--text-dark); }
+
+  .fav-body {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .fav-item {
+    background: var(--cream);
+    border: 1px solid rgba(201,168,76,0.2);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    overflow: hidden;
+  }
+
+  .fav-item.slide-out {
+    transform: translateX(120%);
+    opacity: 0;
+  }
+
+  .fav-item-info { flex: 1; }
+
+  .fav-item-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy-light);
+    margin-bottom: 4px;
+  }
+
+  .fav-item-badge {
+    font-size: 9px;
+    font-weight: 700;
+    color: #d32f2f;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .btn-remove-fav {
+    background: transparent;
+    border: none;
+    color: var(--gold);
+    cursor: pointer;
+    transition: color 0.2s;
+    padding: 2px;
+    flex-shrink: 0;
+  }
+
+  .btn-remove-fav:hover { color: #d32f2f; }
+
+  .fav-empty-msg {
+    text-align: center;
+    color: var(--text-light);
+    font-size: 13px;
+    margin-top: 2rem;
+  }
+
+  .fav-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 199;
+    display: none;
+    background: rgba(0,0,0,0.4);
+    backdrop-filter: blur(2px);
+  }
+  body.fav-open .fav-overlay { display: block; }
+
+  /* ── SEARCH BUTTON ── */
+  .nav-search-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1.5px solid rgba(201,168,76,0.4);
+    background: transparent;
+    color: var(--gold-light);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s, border-color 0.2s;
+    flex-shrink: 0;
+    z-index: 102;
+  }
+
+  .nav-search-btn svg {
+    width: 18px;
+    height: 18px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .mobile-menu-title {
+    display: none;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--gold-light);
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    width: 100%;
+  }
+
+  @media (max-width: 767px) {
+    .mobile-menu-title { display: block; }
+  }
+
+  /* ── SEARCH OVERLAY ── */
+  .search-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,16,35,0.9);
+    z-index: 300;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding-top: 30px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+  }
+  
+  .search-overlay.open { opacity: 1; pointer-events: all; }
+  @media (min-width: 768px) { .search-overlay { padding-top: 100px; } }
+
+  .search-box {
+    background: var(--white);
+    border-radius: 16px;
+    padding: 1.25rem;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 1rem;
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    transform: translateY(-20px);
+    transition: transform 0.25s;
+  }
+
+  .search-overlay.open .search-box { transform: translateY(0); }
+
+  .search-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--cream);
+    border: 1.5px solid var(--gold);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .search-input-wrap svg {
+    width: 20px;
+    height: 20px;
+    stroke: var(--navy-light);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    flex-shrink: 0;
+  }
+
+  .search-input-wrap input {
+    border: none;
+    background: transparent;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    color: var(--text-dark);
+    width: 100%;
+    outline: none;
+  }
+
+  .search-close {
+    font-size: 13px;
+    color: var(--text-mid);
+    text-align: center;
+    margin-top: 16px;
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 5px;
+  }
+
+  .search-results { 
+    margin-top: 14px; 
+    display: none; 
+    max-height: 300px; 
+    overflow-y: auto; 
+  }
+  .search-results.show { display: block; }
+
+  .search-result-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    border-bottom: 1px solid var(--cream-dark);
+    transition: background 0.15s;
+  }
+  .search-result-item:hover { background: var(--cream); }
+
+  .search-result-content {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    flex: 1;
+  }
+
+  .search-result-item .r-icon { font-size: 20px; flex-shrink: 0; }
+  .search-result-item .r-info strong { display: block; font-size: 14px; color: var(--text-dark); }
+  .search-result-item .r-info span { font-size: 12px; color: var(--text-mid); }
+
+  .search-no-results {
+    text-align: center;
+    padding: 1.5rem;
+    color: var(--text-light);
+    font-size: 14px;
+    display: none;
+  }
+  .search-no-results.show { display: block; }
+
+  footer {
+    background: var(--navy-light);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 12px;
+    margin-top: auto;
+    transition: filter 0.3s ease;
+  }
+</style>
+<script src="api.js"></script>
+<script src="sync.js"></script>
+</head>
+<body>
+
+<div class="fav-overlay" id="appOverlay"></div>
+
+<nav>
+  <a class="nav-logo" href="home.html">
+    <div class="logo-circle">
+      <svg class="logo-fallback-icon" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 2L2 7l10 5 8-4v7h2V7L12 2z"/>
+        <path d="M4 11.5v4.2c0 1.7 3.6 3.3 8 3.3s8-1.6 8-3.3v-4.2l-8 4-8-4z"/>
+      </svg>
+      <img src="Imagenes/logo.png" alt="Logo" onerror="this.style.opacity='0';">
+    </div> 
+    <div class="logo-text">
+      <span class="logo-name">Colegio Florentino Ameghino</span>
+      <span class="logo-sub">Biblioteca Digital</span>
+    </div>
+  </a>
+
+  <div class="nav-right">
+    <div class="nav-menu" id="navMenu">
+      <div class="mobile-menu-title">Menú Principal</div>
+      <a class="nav-link" href="cursos.html">Cursos</a>
+      <a class="nav-link" href="Biblioteca.html">Biblioteca</a>
+      <a class="nav-link" id="navFavs" href="#">Mis Favoritos</a>  
+      <a class="nav-link" href="soporte.html">Soporte</a></div>
+
+    <button class="nav-search-btn" id="openSearch" aria-label="Buscar libro">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    </button>
+
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</nav>
+
+<div class="fav-sidebar" id="favSidebar">
+  <div class="fav-header">
+    <h3>Mis Favoritos</h3>
+    <button class="btn-close-fav" id="closeFavs" aria-label="Cerrar favoritos">×</button>
+  </div>
+  <div class="fav-body" id="favBody"></div>
+</div>
+
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-box">
+    <div class="search-input-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" id="searchInput" placeholder="Buscar libro, autor o género…" autocomplete="off">
+    </div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="search-no-results" id="searchNoResults">No se encontraron resultados para tu búsqueda.</div>
+    <p class="search-close" id="closeSearch">Cerrar ventana</p>
+  </div>
+</div>
+
+<main>
+  <div class="section-header">
+    <h2 class="section-title">Material de Estudio — Segundo Año</h2>
+    <div class="section-line"></div>
+  </div>
+
+  <div class="cards-grid">
+
+    <div class="pdf-card" data-id="1">
+      <button class="btn-fav" aria-label="Añadir a favoritos">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+      <div class="card-top">
+        <span class="card-badge">PDF · Teorico</span>
+        <h3 class="card-title">Practica de Lenguaje 3 Estrada</h3>
+        <p class="card-desc">Es un proyecto ideado y realizado por el Departamento Editorial de Editorial Estrada S.A.</p>
+      </div>
+      <a href="Archivos/PRACTICAS DEL LENGUAJE 3 Estrada.pdf" target="_blank" class="btn-view-pdf">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Ver Apunte
+      </a>
+    </div>
+
+    <div class="pdf-card" data-id="2">
+      <button class="btn-fav" aria-label="Añadir a favoritos">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+      <div class="card-top">
+        <span class="card-badge">PDF · Teorico</span>
+        <h3 class="card-title">Practica de Lenguaje III - Santillana</h3>
+        <p class="card-desc">es una obra colectiva, creada y diseñada en el Departamento Editorial de Ediciones Santillana S.A.</p>
+      </div>
+      <a href="Archivos/Prácticad del lenguaje III - Santillana.pdf" target="_blank" class="btn-view-pdf">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Ver Apunte
+      </a>
+    </div>
+
+    <div class="pdf-card" data-id="3">
+      <button class="btn-fav" aria-label="Añadir a favoritos">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+      <div class="card-top">
+        <span class="card-badge">PDF · Teórico</span>
+        <h3 class="card-title">Lógica de Programación</h3>
+        <p class="card-desc">Bases esenciales del pensamiento computacional, algoritmos de la vida cotidiana y estructuras lineales.</p>
+      </div>
+      <a href="pdfs/logica-teorico.pdf" target="_blank" class="btn-view-pdf">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Ver Apunte
+      </a>
+    </div>
+
+    <div class="pdf-card" data-id="4">
+      <button class="btn-fav" aria-label="Añadir a favoritos">
+        <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      </button>
+      <div class="card-top">
+        <span class="card-badge">PDF · Práctica</span>
+        <h3 class="card-title">Diagramas de Flujo</h3>
+        <p class="card-desc">Simbología estándar de diagramación, condiciones lógicas SI/SINO y bucles de repetición básicos.</p>
+      </div>
+      <a href="pdfs/diagramas-flujo.pdf" target="_blank" class="btn-view-pdf">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Ver Apunte
+      </a>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <p>© 2026 ITFA - Área Informática. Colegio Florentino Ameghino.</p>
+</footer>
+
+<script>
+  // ── CONTROL DEL MENU Y OVERLAYS UNIFICADOS ──
+  const menuToggle = document.getElementById('menuToggle');
+  const navMenu = document.getElementById('navMenu');
+  const appOverlay = document.getElementById('appOverlay');
+  const favSidebar = document.getElementById('favSidebar');
+  const body = document.body;
+
+  // Abrir / Cerrar Menú Hamburguesa Móvil
+  menuToggle.addEventListener('click', () => {
+    const isOpen = navMenu.classList.toggle('open');
+    menuToggle.classList.toggle('open');
+    body.classList.toggle('menu-open', isOpen);
+    
+    if(isOpen) {
+      favSidebar.classList.remove('open');
+      body.classList.remove('fav-open');
+    }
+  });
+
+  // Cerrar todo al hacer clic en la capa oscura de fondo
+  appOverlay.addEventListener('click', () => {
+    menuToggle.classList.remove('open');
+    navMenu.classList.remove('open');
+    favSidebar.classList.remove('open');
+    body.classList.remove('menu-open', 'fav-open');
+  });
+
+  // Cerrar menú al hacer clic en sus enlaces
+  document.querySelectorAll('.nav-link').forEach(link => {
+    if(link.id !== 'navFavs') { 
+      link.addEventListener('click', () => {
+        menuToggle.classList.remove('open');
+        navMenu.classList.remove('open');
+        body.classList.remove('menu-open');
+      });
+    }
+  });
+
+  // ── INTERFAZ DE FAVORITOS ──
+  const navFavs = document.getElementById('navFavs');
+  const closeFavs = document.getElementById('closeFavs');
+  const favBody = document.getElementById('favBody');
+
+  navFavs.addEventListener('click', (e) => {
+    e.preventDefault();
+    menuToggle.classList.remove('open');
+    navMenu.classList.remove('open');
+    body.classList.remove('menu-open');
+
+    favSidebar.classList.add('open');
+    body.classList.add('fav-open');
+    renderFavoritosPanel();
+  });
+
+  closeFavs.addEventListener('click', () => {
+    favSidebar.classList.remove('open');
+    body.classList.remove('fav-open');
+  });
+
+  // ── COINCIDENCIAS BUSCADOR ──
+  const openSearch = document.getElementById('openSearch');
+  const closeSearch = document.getElementById('closeSearch');
+  const searchOverlay = document.getElementById('searchOverlay');
+
+  openSearch.onclick = () => searchOverlay.classList.add('open');
+  closeSearch.onclick = () => searchOverlay.classList.remove('open');
+
+  // ── LÓGICA DE FAVORITOS (AGREGAR / MARCAR) ──
+  let favoritosIds = (JSON.parse(localStorage.getItem('biblioteca_favoritos')) || []).map(String);
+
+  function getCardData(id) {
+    const cardEl = document.querySelector(`.pdf-card[data-id="${id}"]`);
+    if (!cardEl) return null;
+    return {
+      id: id,
+      title: cardEl.querySelector('.card-title').innerText,
+      badge: cardEl.querySelector('.card-badge').innerText
+    };
+  }
+
+  function actualizarEstrellasVisuales() {
+    document.querySelectorAll('.pdf-card').forEach(card => {
+      const id = card.getAttribute('data-id');
+      const btnFav = card.querySelector('.btn-fav');
+      if (favoritosIds.includes(String(id))) {
+        btnFav.classList.add('active');
+      } else {
+        btnFav.classList.remove('active');
+      }
+    });
+  }
+
+  document.querySelectorAll('.btn-fav').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const cardEl = this.closest('.pdf-card');
+      const id = String(cardEl.getAttribute('data-id'));
+
+      if (favoritosIds.includes(id)) {
+        const data = getCardData(id);
+        const seguro = confirm(`¿Estás seguro de que querés eliminar "${data.title}" de tus favoritos?`);
+        if (seguro) {
+          favoritosIds = favoritosIds.filter(favId => favId !== id);
+          this.classList.remove('active');
+        }
+      } else {
+        favoritosIds.push(id);
+        this.classList.add('active');
+      }
+
+      localStorage.setItem('biblioteca_favoritos', JSON.stringify(favoritosIds));
+      if (favSidebar.classList.contains('open')) {
+        renderFavoritosPanel();
+      }
+    });
+  });
+
+  // Renderizado dinámico e ininterrumpido del panel lateral
+  function renderFavoritosPanel() {
+    favBody.innerHTML = '';
+
+    if (favoritosIds.length === 0) {
+      favBody.innerHTML = '<p class="fav-empty-msg">No tenés archivos agregados a favoritos todavía.</p>';
+      return;
+    }
+
+    favoritosIds.forEach(id => {
+      const data = getCardData(id);
+      if (!data) return;
+
+      const itemEl = document.createElement('div');
+      itemEl.className = 'fav-item';
+      itemEl.setAttribute('data-fav-id', id);
+      itemEl.innerHTML = `
+        <div class="fav-item-info">
+          <span class="fav-item-badge">${data.badge}</span>
+          <h4 class="fav-item-title">${data.title}</h4>
+        </div>
+        <button class="btn-remove-fav" aria-label="Quitar de favoritos">
+          <svg style="width:20px; height:20px;" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </button>
+      `;
+
+      itemEl.querySelector('.btn-remove-fav').addEventListener('click', function() {
+        const seguro = confirm(`¿Estás seguro de que querés eliminar "${data.title}" de tus favoritos?`);
+        if (seguro) {
+          itemEl.classList.add('slide-out');
+          itemEl.addEventListener('transitionend', () => {
+            favoritosIds = favoritosIds.filter(favId => favId !== id);
+            localStorage.setItem('biblioteca_favoritos', JSON.stringify(favoritosIds));
+            actualizarEstrellasVisuales();
+            renderFavoritosPanel();
+          });
+        }
+      });
+
+      favBody.appendChild(itemEl);
+    });
+  }
+
+  // Inicializar estrellas al cargar la página
+  actualizarEstrellasVisuales();
+</script>
+
+</body>
+</html>
